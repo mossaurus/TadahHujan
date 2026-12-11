@@ -1,0 +1,43 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Flask
+instance/
+
+# Editor
+.vscode/
+
+# System
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.log
+
+# Raw and processed datasets
+Data/Raw/
+Data/Processed/
+
+# Unused local boundary datasets
+/kecamatan_jabar.geojson
+/kecamatan_jabar.json
+# Local data processing
+# (data_wilayah tetap dipertahankan)
+# Local data processing
+data_wilayah/
+
+# Unused GeoJSON
+Static/Data/kerawanan_banjir.geojson

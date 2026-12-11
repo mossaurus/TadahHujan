@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tadah Hujan</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='CSS/style.css') }}" />
+  </head>
+  <body>
+    <header class="navbar">
+      <a href="#" class="logo">💧Tadah Hujan</a>
+      <nav>
+        <a href="#beranda">Beranda</a>
+        <a href="#cuaca">Curah Hujan</a>
+        <a href="#edukasi">Edukasi</a>
+        <a href="#kualitas-air">Kualitas Air</a>
+        <a href="#resapan">Resapan</a>
+        <a href="#banjir">Banjir</a>
+        <a href="#sponge-city">Sponge City</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" id="beranda">
+        <div class="hero-content">
+          <span class="tag">MUSIM HUJAN 2026/2027</span>
+          <h1>
+            Hujan bukan,<br />Masalah. Hujan
+            <br />
+            adalah <span> cadangan air</span>
+          </h1>
+          <p>
+            Cari tahu berapa air hujan yang bisa Anda tampung dari atap rumah,
+            tangki seberapa besar yang pas, dan ke mana sisa air sebaiknya
+            diresapkan, supaya musim hujan membawa manfaat, bukan genangan
+          </p>
+          <div class="hero-buttons">
+            <a href="#hitung" class="button button-primary"
+              >Hitung air hujan saya ➡</a
+            >
+
+            <a href="#edukasi" class="button button-secondary"
+              >Pelajari caranya</a
+            >
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <span class="card-label">PERKIRAAN CEPAT</span>
+
+          <p class="card-description">
+            Atap 80 m², Hujan 250mm perbulan, atap seng / metal:
+          </p>
+          <div class="card-result">
+            <strong>18.000 liter</strong>
+            <span>liter / bulan</span>
+          </div>
+          <p class="card-note">Setara sekitar 18 m³ air yang bisa ditampung</p>
+
+          <div class="card-progress">
+            <div class="progress-fill"></div>
+          </div>
+
+          <div class="card-footer">
+            <span>Memenuhi 100% kebutuhan air non konsumsi</span>
+            <span>4 Orang</span>
+          </div>
+
+          <a href="#hitung" class="button button-primary"
+            >Hitung air hujan saya
+          </a>
+        </div>
+      </section>
+
+      <section class="benefits-section">
+        <div class="benefits-container">
+          <div class="benefits-grid">
+            <article class="benefit-card">
+              <div class="benefit-icon-tampung">💧</div>
+
+              <div class="tampung">
+                <h3>Tampung</h3>
+                <p>
+                  Simpan Air dari atap untuk menyiram tanaman dan kebutuhan
+                  harian non-konsumsi lainnya
+                </p>
+              </div>
+            </article>
+            <article class="benefit-card">
+              <div class="benefit-icon-resapkan">🌱</div>
+
+              <div class="resap">
+                <h3>Resapkan</h3>
+                <p>
+                  Biarkan air meresap ke tanah untuk mengisi cadangan air tanah,
+                  sumur resapan, dan mencegah banjir
+                </p>
+              </div>
+            </article>
+            <article class="benefit-card">
+              <div class="benefit-icon-waspadai">⚠️</div>
+
+              <div class="waspad">
+                <h3>Waspadai</h3>
+                <p>
+                  Perhatikan kondisi cuaca ekstrem dan jadwalkan penggunaan air
+                  hujan sesuai dengan pola hujan di daerah Anda serta pantau
+                  juga apakah wilayah anda termasuk daerah rawan banjir atau
+                  tidak
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="weather-section" id="cuaca">
+        <div class="section-heading">
+          <span class="tag">PANTAU CUACA</span>
+          <h2>Bagaimana kondisi kotamu?</h2>
+          <p>Pilih kota untuk melihat informasi cuaca terbaru.</p>
+        </div>
+
+        <div class="search-box">
+          <input
+            type="text"
+            id="city"
+            placeholder="Cari Kabupaten/Kota atau Kecamatan..."
+            autocomplete="off" />
+
+          <button id="searchBtn" type="button">Cari Lokasi</button>
+
+          <div id="searchResults" class="search-results" hidden></div>
+        </div>
+
+        <!-- Peta Lokasi -->
+        <div class="map-container">
+          <div class="map-heading">
+            <h3>Peta Lokasi</h3>
+            <p id="mapLocation">Peta wilayah Jawa Barat</p>
+          </div>
+
+          <div id="weatherMap"></div>
+        </div>
+
+        <p id="message" class="message" role="status">
+          Masukkan nama kota untuk memulai.
+        </p>
+
+        <div id="weatherResult" class="weather-result" hidden>
+          <div class="result-heading">
+            <div>
+              <p class="small-text">KONDISI KOTA</p>
+              <h3 id="cityName">-</h3>
+              <p id="weatherDescription">-</p>
+            </div>
+            <div class="weather-symbol" id="weatherIcon">🌤️</div>
+          </div>
+
+          <div class="weather-grid">
+            <div class="weather-card">
+              <span>Curah hujan</span>
+              <strong id="rain">-</strong>
+            </div>
+            <div class="weather-card">
+              <span>Suhu</span>
+              <strong id="temperature">-</strong>
+            </div>
+            <div class="weather-card">
+              <span>Kecepatan angin</span>
+              <strong id="wind">-</strong>
+            </div>
+          </div>
+
+          <div class="recommendation">
+            <h3>💡 Rekomendasi</h3>
+            <p id="recommendationText">-</p>
+          </div>
+
+          <p class="small-text" id="dataTime"></p>
+        </div>
+        <!-- PRAKIRAAN CURAH HUJAN 7 HARI -->
+        <!-- PRAKIRAAN CURAH HUJAN 7 HARI -->
+        <div class="forecast-container">
+          <div class="forecast-heading">
+            <h3>Prakiraan Curah Hujan</h3>
+            <p>Perkiraan curah hujan selama 7 hari ke depan.</p>
+          </div>
+
+          <!-- Grafik prakiraan -->
+          <div id="forecastChart" class="forecast-chart">
+            <p>Masukkan nama kota untuk melihat prakiraan.</p>
+          </div>
+
+          <!-- Detail prakiraan -->
+          <div id="forecastDetail" class="forecast-detail">
+            <p>Pilih salah satu hari untuk melihat detail prakiraan.</p>
+          </div>
+
+          <!-- Rekomendasi kesiapsiagaan -->
+          <div class="forecast-recommendation">
+            <h3>Rekomendasi Kesiapsiagaan</h3>
+            <p id="forecastRecommendation">
+              Pilih tanggal untuk melihat rekomendasi.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="rain-calculator" id="hitung">
+        <div class="calculator-container">
+          <div class="calculator-heading">
+            <span class="tag">KALKULATOR AIR HUJAN</span>
+            <h2>Hitung air hujan yang bisa ditampung</h2>
+            <p>
+              Geser data rumah Anda dan pilih untuk apa air dipakai. Hasil dan
+              rekomendasi kapasitas tangki langsung berubah.
+            </p>
+          </div>
+
+          <div class="calculator-grid">
+            <!-- INPUT -->
+            <div class="calculator-input">
+              <h3>Data rumah dan hujan</h3>
+
+              <!-- Curah hujan -->
+              <div class="calc-group">
+                <label>Curah hujan bulanan</label>
+
+                <div class="calc-options" id="rainOptions">
+                  <button type="button" data-rain="100">Rendah</button>
+                  <button type="button" data-rain="250" class="selected">
+                    Menengah
+                  </button>
+                  <button type="button" data-rain="400">Tinggi</button>
+                  <button type="button" data-rain="600">Sangat tinggi</button>
+                </div>
+
+                <div class="calc-value">
+                  <span>Atur manual</span>
+                  <strong id="rainValue">250 mm</strong>
+                </div>
+
+                <input
+                  type="range"
+                  id="rainfallInput"
+                  min="0"
+                  max="800"
+                  step="10"
+                  value="250" />
+              </div>
+
+              <!-- Luas atap -->
+              <div class="calc-group">
+                <div class="calc-value">
+                  <label for="roofInput">Luas atap</label>
+                  <strong id="roofValue">80 m²</strong>
+                </div>
+
+                <input
+                  type="range"
+                  id="roofInput"
+                  min="10"
+                  max="300"
+                  step="5"
+                  value="80" />
+              </div>
+
+              <!-- Bahan atap -->
+              <div class="calc-group">
+                <label>Bahan atap</label>
+
+                <div class="calc-options" id="roofOptions">
+                  <button type="button" data-coefficient="0.9" class="selected">
+                    Seng / metal
+                  </button>
+                  <button type="button" data-coefficient="0.8">Genteng</button>
+                  <button type="button" data-coefficient="0.7">
+                    Dak beton
+                  </button>
+                </div>
+              </div>
+
+              <!-- Jumlah penghuni -->
+              <div class="calc-group">
+                <div class="calc-value">
+                  <label for="peopleInput">Jumlah penghuni</label>
+                  <strong id="peopleValue">4 orang</strong>
+                </div>
+
+                <input
+                  type="range"
+                  id="peopleInput"
+                  min="1"
+                  max="10"
+                  value="4" />
+              </div>
+
+              <!-- Pemakaian air -->
+              <div class="calc-group">
+                <div class="calc-value">
+                  <label>Air hujan dipakai untuk</label>
+                  <span id="dailyUsage">50 L per orang per hari</span>
+                </div>
+
+                <div class="usage-options">
+                  <label>
+                    <input
+                      type="checkbox"
+                      class="water-usage"
+                      value="10"
+                      checked />
+                    Siram tanaman (10 L)
+                  </label>
+
+                  <label>
+                    <input
+                      type="checkbox"
+                      class="water-usage"
+                      value="20"
+                      checked />
+                    Toilet (20 L)
+                  </label>
+
+                  <label>
+                    <input
+                      type="checkbox"
+                      class="water-usage"
+                      value="15"
+                      checked />
+                    Cuci pakaian (15 L)
+                  </label>
+
+                  <label>
+                    <input
+                      type="checkbox"
+                      class="water-usage"
+                      value="5"
+                      checked />
+                    Cuci kendaraan dan lantai (5 L)
+                  </label>
+                </div>
+              </div>
+
+              <!-- Cadangan hari -->
+              <div class="calc-group">
+                <div class="calc-value">
+                  <label for="reserveInput"
+                    >Cadangan untuk hari tanpa hujan</label
+                  >
+                  <strong id="reserveValue">7 hari</strong>
+                </div>
+
+                <input
+                  type="range"
+                  id="reserveInput"
+                  min="1"
+                  max="30"
+                  value="7" />
+              </div>
+
+              <p class="calc-note">
+                Rumus: curah hujan (mm) × luas atap (m²) × koefisien limpasan.
+                Setiap 1 mm hujan pada 1 m² atap menghasilkan 1 liter air
+                sebelum dikalikan koefisien.
+              </p>
+            </div>
+
+            <!-- HASIL -->
+            <div class="calculator-result">
+              <div class="result-volume">
+                <div class="result-percentage">
+                  <strong id="coverageValue">100%</strong>
+                  <span>kebutuhan terpenuhi</span>
+                </div>
+
+                <div class="result-main">
+                  <span>ESTIMASI AIR TERTAMPUNG</span>
+
+                  <div>
+                    <strong id="waterVolume">18.000</strong>
+                    <span>liter / bulan</span>
+                  </div>
+
+                  <p id="coverageDescription">
+                    Hasil estimasi air hujan yang dapat ditampung dari atap
+                    Anda.
+                  </p>
+                </div>
+              </div>
+
+              <div class="tank-result">
+                <span class="result-label">
+                  REKOMENDASI KAPASITAS PENAMPUNGAN
+                </span>
+
+                <div class="tank-number">
+                  <strong id="tankVolume">1.500</strong>
+                  <span>liter</span>
+                </div>
+
+                <p id="tankDescription">
+                  Ukuran tangki yang disarankan berdasarkan kebutuhan air dan
+                  jumlah hari cadangan.
+                </p>
+
+                <div class="tank-comparison">
+                  <div>
+                    <span>Setara</span>
+                    <strong id="tankCubic">1,5 m³</strong>
+                  </div>
+
+                  <div>
+                    <span>Setara drum 200 L</span>
+                    <strong id="tankDrum">7,5 drum</strong>
+                  </div>
+                </div>
+
+                <div class="overflow-note" id="overflowNote">
+                  Sediakan saluran luapan dari tangki ke sumur resapan atau area
+                  biopori agar air berlebih tidak menggenang.
+                </div>
+
+                <a href="#resapan" class="tank-link">
+                  Ke mana sisa air dialirkan?
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="education" id="edukasi">
+        <div class="education-container">
+          <div class="education-heading">
+            <span class="tag">EDUKASI</span>
+            <h2>Edukasi pemanfaatan air hujan</h2>
+            <p>
+              Empat langkah dari atap sampai ke keran. Pilih satu langkah untuk
+              melihat tips dan kesalahan yang sering terjadi.
+            </p>
+          </div>
+
+          <div class="education-steps">
+            <button class="education-step" type="button" data-step="0">
+              <span class="step-number">1</span>
+              <h3>Tangkap</h3>
+              <p>
+                Pasang talang dengan kemiringan cukup di tepi atap. Pastikan
+                atap bersih dan talang tidak bocor.
+              </p>
+            </button>
+
+            <button class="education-step" type="button" data-step="1">
+              <span class="step-number">2</span>
+              <h3>Saring</h3>
+              <p>
+                Pasang saringan daun di mulut talang. Buang air hujan pertama
+                (first flush) yang membawa debu dan kotoran dari atap.
+              </p>
+            </button>
+
+            <button class="education-step" type="button" data-step="2">
+              <span class="step-number">3</span>
+              <h3>Simpan</h3>
+              <p>
+                Gunakan tangki tertutup rapat, tidak tembus cahaya, dan berkasa
+                pada lubang udara agar nyamuk dan lumut tidak berkembang.
+              </p>
+            </button>
+
+            <button class="education-step active" type="button" data-step="3">
+              <span class="step-number">4</span>
+              <h3>Gunakan</h3>
+              <p>
+                Pakai untuk menyiram tanaman, mencuci, dan toilet. Untuk minum
+                dan memasak, air wajib diolah dan diuji lebih dahulu.
+              </p>
+            </button>
+          </div>
+
+          <div class="education-information">
+            <div class="education-tips">
+              <h3 id="educationTipsTitle">Tips langkah gunakan</h3>
+              <ul id="educationTips">
+                <li>
+                  Dahulukan pemakaian air hujan lama sebelum menambah yang baru.
+                </li>
+                <li>Beri tanda pada keran bahwa air ini bukan air minum.</li>
+                <li>Alirkan luapan ke sumur resapan atau biopori.</li>
+              </ul>
+            </div>
+
+            <div class="education-warning">
+              <h3>Kesalahan yang sering terjadi</h3>
+              <p id="educationWarning">
+                Meminum air hujan tampungan tanpa filtrasi, disinfeksi, dan uji
+                kualitas dapat membahayakan kesehatan.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+     SECTION 5 - KUALITAS AIR DAN RESAPAN
+========================================== -->
+
+      <section class="water-management" id="kualitas-air">
+        <div class="water-management-container">
+          <!-- BAGIAN KUALITAS AIR -->
+          <div class="water-heading">
+            <span class="tag">KUALITAS AIR</span>
+            <h2>Kualitas dan pengolahan air</h2>
+            <p>
+              Air hujan bersih saat turun, namun bisa tercemar saat melewati
+              atap, talang, dan tangki. Pilih untuk apa air akan dipakai, dan
+              lihat tahap pengolahan yang dibutuhkan.
+            </p>
+          </div>
+
+          <div class="water-quality-grid">
+            <!-- PILIHAN PENGGUNAAN -->
+            <div class="water-usage-panel">
+              <h3>Untuk apa air dipakai?</h3>
+
+              <div class="water-purpose-list">
+                <button type="button" class="water-purpose" data-purpose="0">
+                  <strong>Siram tanaman dan cuci lantai</strong>
+                  <span>Saringan kasar dan first flush sudah memadai.</span>
+                </button>
+
+                <button type="button" class="water-purpose" data-purpose="1">
+                  <strong>Toilet dan cuci pakaian</strong>
+                  <span
+                    >Tambah pengendapan dan filter pasir agar air lebih
+                    jernih.</span
+                  >
+                </button>
+
+                <button type="button" class="water-purpose" data-purpose="2">
+                  <strong>Mandi</strong>
+                  <span>Filtrasi lebih lengkap dan disinfeksi diperlukan.</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="water-purpose active"
+                  data-purpose="3">
+                  <strong>Minum dan memasak</strong>
+                  <span
+                    >Hanya setelah pengolahan dan pengujian kualitas air yang
+                    sesuai.</span
+                  >
+                </button>
+              </div>
+            </div>
+
+            <!-- TAHAP PENGOLAHAN -->
+            <div class="water-treatment-panel">
+              <h3>Alur pengolahan yang dibutuhkan</h3>
+              <p class="treatment-subtitle" id="treatmentSubtitle">
+                Untuk: Minum dan memasak
+              </p>
+
+              <div class="treatment-list" id="treatmentList">
+                <div class="treatment-item">
+                  <span>1</span>
+                  <div>
+                    <strong>First flush diverter</strong>
+                    <p>Membuang aliran air hujan pertama yang membilas atap.</p>
+                  </div>
+                </div>
+
+                <div class="treatment-item">
+                  <span>2</span>
+                  <div>
+                    <strong>Saringan kasar</strong>
+                    <p>Menahan daun, ranting, dan kotoran berukuran besar.</p>
+                  </div>
+                </div>
+
+                <div class="treatment-item">
+                  <span>3</span>
+                  <div>
+                    <strong>Pengendapan</strong>
+                    <p>Partikel halus turun ke dasar tangki.</p>
+                  </div>
+                </div>
+
+                <div class="treatment-item">
+                  <span>4</span>
+                  <div>
+                    <strong>Filter pasir dan karbon aktif</strong>
+                    <p>
+                      Membantu menjernihkan air serta mengurangi bau dan rasa.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="treatment-item">
+                  <span>5</span>
+                  <div>
+                    <strong>Disinfeksi</strong>
+                    <p>
+                      Klorin atau sinar UV untuk mengendalikan mikroorganisme.
+                      Perebusan dapat digunakan sesuai kebutuhan.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="treatment-warning" id="treatmentWarning">
+                Air untuk konsumsi wajib diuji kualitasnya di laboratorium.
+                Konsultasikan pengolahan dengan pihak kesehatan setempat sebelum
+                digunakan untuk minum.
+              </div>
+            </div>
+          </div>
+
+          <!-- BAGIAN RESAPAN -->
+          <div class="infiltration-section" id="resapan">
+            <div class="infiltration-heading">
+              <span class="tag">PENGELOLAAN KELEBIHAN AIR</span>
+              <h2>Ke mana sisa air dialirkan?</h2>
+              <p>
+                Air hujan yang tidak tertampung dapat diarahkan ke fasilitas
+                resapan yang sesuai dengan kondisi tanah dan lingkungan.
+              </p>
+            </div>
+
+            <div class="infiltration-grid">
+              <article class="infiltration-card">
+                <div class="infiltration-icon">🕳️</div>
+                <h3>Sumur resapan</h3>
+                <p>
+                  Menampung limpasan air hujan sementara agar dapat meresap ke
+                  lapisan tanah melalui dinding dan dasar sumur.
+                </p>
+                <span class="infiltration-label">Untuk area yang sesuai</span>
+              </article>
+
+              <article class="infiltration-card">
+                <div class="infiltration-icon">🌱</div>
+                <h3>Lubang biopori</h3>
+                <p>
+                  Lubang vertikal di tanah yang membantu meningkatkan peresapan
+                  air dan dapat diisi bahan organik.
+                </p>
+                <span class="infiltration-label">Untuk area terbatas</span>
+              </article>
+
+              <article class="infiltration-card">
+                <div class="infiltration-icon">🌳</div>
+                <h3>Area resapan hijau</h3>
+                <p>
+                  Taman, halaman bervegetasi, dan permukaan tanah terbuka
+                  membantu mengurangi limpasan permukaan.
+                </p>
+                <span class="infiltration-label">Untuk lingkungan rumah</span>
+              </article>
+            </div>
+
+            <div class="infiltration-flow">
+              <div class="flow-content">
+                <h3>Alur pengelolaan air hujan</h3>
+                <p>
+                  Air dari atap ditampung terlebih dahulu. Ketika tangki penuh,
+                  kelebihan air dialirkan melalui saluran luapan menuju
+                  fasilitas resapan yang sesuai.
+                </p>
+              </div>
+
+              <div class="flow-steps">
+                <span>Atap</span>
+                <span class="flow-arrow">→</span>
+                <span>Tangki</span>
+                <span class="flow-arrow">→</span>
+                <span>Luapan</span>
+                <span class="flow-arrow">→</span>
+                <span>Resapan</span>
+              </div>
+            </div>
+
+            <div class="infiltration-note">
+              <strong>Perhatikan kondisi lingkungan</strong>
+              <p>
+                Pembuatan sumur resapan perlu mempertimbangkan jenis tanah, muka
+                air tanah, kondisi bangunan, dan jarak dari septic tank maupun
+                sumber air bersih. Jangan mengalirkan air tercemar ke fasilitas
+                resapan.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+     SECTION - REKOMENDASI LOKASI RESAPAN
+========================================== -->
+
+      <section class="resapan-section" id="Kuaitas air">
+        <div class="resapan-container">
+          <div class="resapan-heading">
+            <span class="resapan-tag">Resapan</span>
+            <h2>Rekomendasi lokasi resapan</h2>
+            <p>
+              Air yang tidak tertampung dapat diarahkan ke tanah. Pilih luas
+              lahan dan jenis tanah untuk mendapatkan rekomendasi fasilitas
+              resapan.
+            </p>
+          </div>
+
+          <!-- PILIHAN KONDISI LAHAN -->
+          <div class="resapan-filter">
+            <div class="resapan-filter-group">
+              <h4>Luas lahan</h4>
+
+              <div class="resapan-options" id="resapanLuas">
+                <button class="resapan-option active" data-value="sempit">
+                  Pekarangan sempit
+                </button>
+
+                <button class="resapan-option" data-value="sedang">
+                  Halaman sedang
+                </button>
+
+                <button class="resapan-option" data-value="luas">
+                  Lahan luas atau lapangan
+                </button>
+              </div>
+            </div>
+
+            <div class="resapan-filter-group">
+              <h4>Jenis tanah</h4>
+
+              <div class="resapan-options" id="resapanTanah">
+                <button class="resapan-option active" data-value="gembur">
+                  Tanah gembur atau berpasir
+                </button>
+
+                <button class="resapan-option" data-value="lempung">
+                  Tanah lempung padat
+                </button>
+              </div>
+            </div>
+
+            <button class="resapan-submit" id="resapanSubmit">
+              Lihat hasil rekomendasi
+            </button>
+          </div>
+
+          <!-- HASIL REKOMENDASI -->
+          <div class="resapan-result">
+            <div class="resapan-recommendations">
+              <h3 id="resapanResultTitle">Rekomendasi fasilitas resapan</h3>
+
+              <p id="resapanResultDescription">
+                Pilih kondisi lahan untuk melihat rekomendasi.
+              </p>
+
+              <div class="resapan-card-list">
+                <div class="resapan-card">
+                  <h4>Kolam retensi atau embung</h4>
+                  <p>Menampung air hujan kawasan dan mengurangi limpasan.</p>
+                </div>
+
+                <div class="resapan-card">
+                  <h4>Saluran dan parit resapan</h4>
+                  <p>
+                    Mengarahkan air menuju area resapan di lingkungan sekitar.
+                  </p>
+                </div>
+
+                <div class="resapan-card">
+                  <h4>Ruang terbuka hijau</h4>
+                  <p>Memanfaatkan vegetasi dan permukaan tanah terbuka.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- DENAH LOKASI -->
+            <div class="resapan-diagram">
+              <h3>Denah titik resapan yang disarankan</h3>
+
+              <div class="resapan-legend">
+                <span><i class="legend-resapan"></i> Zona resapan</span>
+                <span><i class="legend-area"></i> Area yang dihindari</span>
+              </div>
+
+              <div class="resapan-map">
+                <div class="resapan-house">Rumah</div>
+                <div class="resapan-zone">Zona resapan disarankan</div>
+                <div class="resapan-warning">Area yang perlu dihindari</div>
+                <div class="resapan-drain">Area penampungan / drainase</div>
+              </div>
+
+              <ul class="resapan-notes" id="resapanNotes">
+                <li>Pilih tanah yang mudah meresapkan air.</li>
+                <li>Pastikan lokasi tidak mengganggu bangunan.</li>
+                <li>Jauhkan fasilitas dari sumber pencemaran.</li>
+              </ul>
+            </div>
+          </div>
+
+          <p class="resapan-disclaimer">
+            <strong>Catatan:</strong> Rekomendasi ini merupakan gambaran awal
+            untuk edukasi. Penentuan lokasi pembangunan perlu mempertimbangkan
+            kondisi tanah dan lingkungan.
+          </p>
+        </div>
+      </section>
+
+      <!-- ==========================================
+     SECTION - SPONGE CITY
+========================================== -->
+
+      <section class="sponge-section" id="sponge-city">
+        <div class="sponge-container">
+          <!-- JUDUL -->
+          <div class="sponge-heading">
+            <span class="tag">SOLUSI PERKOTAAN</span>
+            <h2>Mengenal Konsep Sponge City</h2>
+            <p>
+              Kota yang mampu menyerap, menampung, menyimpan, dan mengelola air
+              hujan untuk mengurangi limpasan permukaan serta mendukung
+              ketersediaan air.
+            </p>
+          </div>
+
+          <!-- PENGENALAN -->
+          <div class="sponge-introduction">
+            <div class="sponge-intro-text">
+              <h3>Bagaimana cara kerja Sponge City?</h3>
+              <p>
+                Pada kawasan perkotaan yang didominasi beton dan aspal, air
+                hujan sulit meresap ke dalam tanah. Akibatnya, sebagian besar
+                air mengalir di permukaan dan dapat meningkatkan risiko genangan
+                maupun banjir.
+              </p>
+              <p>
+                Sponge City menerapkan infrastruktur hijau dan sistem
+                pengelolaan air untuk meniru kemampuan alami lingkungan dalam
+                menerima dan mengelola air hujan.
+              </p>
+            </div>
+
+            <div class="sponge-principles">
+              <div class="sponge-principle">
+                <span>01</span>
+                <div>
+                  <h4>Menyerap</h4>
+                  <p>Membantu air hujan masuk ke dalam tanah.</p>
+                </div>
+              </div>
+
+              <div class="sponge-principle">
+                <span>02</span>
+                <div>
+                  <h4>Menampung</h4>
+                  <p>Menyediakan ruang untuk menahan air sementara.</p>
+                </div>
+              </div>
+
+              <div class="sponge-principle">
+                <span>03</span>
+                <div>
+                  <h4>Menyimpan</h4>
+                  <p>Menyimpan air untuk dimanfaatkan kembali.</p>
+                </div>
+              </div>
+
+              <div class="sponge-principle">
+                <span>04</span>
+                <div>
+                  <h4>Mengalirkan</h4>
+                  <p>Mengarahkan kelebihan air secara terkendali.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- FASILITAS SPONGE CITY -->
+          <div class="sponge-facility-heading">
+            <h3>Contoh Penerapan Sponge City</h3>
+            <p>
+              Beberapa fasilitas yang dapat diterapkan untuk mengelola air hujan
+              di lingkungan perkotaan.
+            </p>
+          </div>
+
+          <div class="sponge-facility-grid">
+            <article class="sponge-facility-card">
+              <div class="sponge-facility-icon">🌱</div>
+              <h4>Rain Garden</h4>
+              <p>
+                Taman cekung yang dirancang untuk menerima limpasan air hujan
+                dari permukaan sekitarnya. Vegetasi dan lapisan tanah membantu
+                menyaring serta meresapkan air.
+              </p>
+              <span>Menyerap dan menyaring air</span>
+            </article>
+
+            <article class="sponge-facility-card">
+              <div class="sponge-facility-icon">🧱</div>
+              <h4>Permeable Pavement</h4>
+              <p>
+                Perkerasan berpori yang memungkinkan air hujan melewati
+                permukaan dan masuk ke lapisan penyimpanan di bawahnya sebelum
+                meresap atau dialirkan.
+              </p>
+              <span>Meningkatkan peresapan</span>
+            </article>
+
+            <article class="sponge-facility-card">
+              <div class="sponge-facility-icon">🏡</div>
+              <h4>Green Roof</h4>
+              <p>
+                Atap bangunan yang dilengkapi lapisan media tanam dan vegetasi.
+                Fasilitas ini menahan sebagian air hujan dan memperlambat aliran
+                limpasan.
+              </p>
+              <span>Menahan air di atap</span>
+            </article>
+
+            <article class="sponge-facility-card">
+              <div class="sponge-facility-icon">💧</div>
+              <h4>Retention Pond</h4>
+              <p>
+                Kolam yang menampung air hujan dan limpasan kawasan. Kolam ini
+                membantu mengendalikan debit aliran dan menyediakan ruang
+                penyimpanan air.
+              </p>
+              <span>Menampung air sementara</span>
+            </article>
+          </div>
+
+          <!-- ALUR PENGELOLAAN -->
+          <div class="sponge-flow-section">
+            <div class="sponge-flow-heading">
+              <h3>Bagaimana Air Hujan Dikelola?</h3>
+              <p>
+                Berbagai fasilitas Sponge City dapat bekerja bersama dalam satu
+                sistem pengelolaan air perkotaan.
+              </p>
+            </div>
+
+            <div class="sponge-flow">
+              <div class="sponge-flow-item">
+                <span>01</span>
+                <strong>Air Hujan</strong>
+                <small>Turun ke kawasan perkotaan</small>
+              </div>
+
+              <div class="sponge-flow-arrow">→</div>
+
+              <div class="sponge-flow-item">
+                <span>02</span>
+                <strong>Fasilitas Hijau</strong>
+                <small>Taman hujan dan atap hijau</small>
+              </div>
+
+              <div class="sponge-flow-arrow">→</div>
+
+              <div class="sponge-flow-item">
+                <span>03</span>
+                <strong>Penyimpanan</strong>
+                <small>Kolam retensi dan lapisan bawah tanah</small>
+              </div>
+
+              <div class="sponge-flow-arrow">→</div>
+
+              <div class="sponge-flow-item">
+                <span>04</span>
+                <strong>Pemanfaatan</strong>
+                <small>Resapan dan penggunaan kembali</small>
+              </div>
+            </div>
+
+            <div class="sponge-note">
+              <strong>Catatan:</strong>
+              <p>
+                Penerapan Sponge City perlu disesuaikan dengan kondisi tanah,
+                topografi, curah hujan, dan tata ruang setempat. Sistem ini
+                membantu mengurangi limpasan, tetapi tidak menjamin banjir dapat
+                dihilangkan sepenuhnya.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CATATAN KESELAMATAN -->
+      <section class="notice">
+        <strong>Catatan keselamatan</strong>
+        <p>
+          Informasi website ini merupakan pendukung. Untuk peringatan cuaca dan
+          arahan evakuasi, ikuti informasi resmi BMKG dan BPBD setempat.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <p>© 2026 SIAGA HUJAN · 💧Tadah Hujan</p>
+    </footer>
+
+    <!-- Library Leaflet -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  </body>
+</html>
