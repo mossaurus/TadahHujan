@@ -27,7 +27,6 @@ let floodLoading = false;
 let floodLegend = null;
 let floodLayerControl = null;
 
-
 // ==========================================
 // LOADING SCREEN SELURUH WEBSITE
 // ==========================================
@@ -78,10 +77,9 @@ function createMapLoadingScreen() {
 
   overlay.id = "mapLoadingScreen";
   document.body.appendChild(overlay);
-  
+
   document.body.style.overflow = "hidden";
 }
-
 
 // Memperbarui status setiap komponen
 function updateMapLoadingStatus(elementId, status) {
@@ -104,7 +102,6 @@ function updateMapLoadingStatus(elementId, status) {
     }
   }
 }
-
 
 // Menyelesaikan loading screen
 function finishMapLoading(success, errorMessage = "") {
@@ -130,7 +127,6 @@ function finishMapLoading(success, errorMessage = "") {
         document.body.style.overflow = "";
       }
     }, 1200);
-
   } else {
     title.textContent = "Gagal Memuat Peta";
     description.textContent = errorMessage;
@@ -143,7 +139,6 @@ function finishMapLoading(success, errorMessage = "") {
     };
   }
 }
-
 
 // ==========================================
 // STATUS PEMUATAN DATA KERAWANAN
@@ -235,16 +230,13 @@ function setFloodMapInteraction(enabled) {
   mapContainer.style.pointerEvents = enabled ? "auto" : "none";
 }
 
-
 // ==========================================
 // MEMUAT DATA KERAWANAN BANJIR INARISK
 // ==========================================
 
 function loadFloodData() {
   if (!weatherMap) {
-    return Promise.reject(
-      new Error("Peta belum diinisialisasi.")
-    );
+    return Promise.reject(new Error("Peta belum diinisialisasi."));
   }
 
   if (floodLayer) {
@@ -252,9 +244,7 @@ function loadFloodData() {
   }
 
   if (floodLoading) {
-    return Promise.reject(
-      new Error("Data kerawanan banjir sedang dimuat.")
-    );
+    return Promise.reject(new Error("Data kerawanan banjir sedang dimuat."));
   }
 
   floodLoading = true;
@@ -280,8 +270,7 @@ function loadFloodData() {
 
       floodLayer = L.geoJSON(data, {
         style: (feature) => {
-          const color =
-            colors[feature.properties.kelas] || "#64748B";
+          const color = colors[feature.properties.kelas] || "#64748B";
 
           return {
             color: color,
@@ -307,7 +296,7 @@ function loadFloodData() {
           },
           {
             collapsed: false,
-          }
+          },
         )
         .addTo(weatherMap);
 
@@ -333,7 +322,7 @@ function loadFloodData() {
       console.log(
         "Data InaRISK berhasil dimuat:",
         data.features.length,
-        "area"
+        "area",
       );
 
       updateMapLoadingStatus("statusFlood", "loaded");
@@ -346,9 +335,52 @@ function loadFloodData() {
       floodLoading = false;
     });
 }
+// TOMBOL PEMETAAN BANJIR
 
+function addFloodLoadControl() {
+  const floodControl = L.control({
+    position: "topright",
+  });
 
+  floodControl.onAdd = function () {
+    const container = L.DomUtil.create("div", "leaflet-bar");
 
+    const button = L.DomUtil.create("button", "", container);
+
+    button.type = "button";
+    button.textContent = "Muat Data Kerawanan Banjir";
+    button.style.padding = "8px 12px";
+    button.style.border = "none";
+    button.style.cursor = "pointer";
+    button.style.background = "#ffffff";
+    button.style.fontSize = "12px";
+
+    L.DomEvent.disableClickPropagation(container);
+
+    button.addEventListener("click", async () => {
+      if (floodLayer || floodLoading) return;
+
+      button.disabled = true;
+      button.textContent = "Memuat data banjir...";
+
+      try {
+        await loadFloodData();
+
+        button.textContent = "Data Banjir Berhasil Dimuat";
+        button.style.cursor = "default";
+      } catch (error) {
+        console.error("Gagal memuat data banjir:", error);
+
+        button.disabled = false;
+        button.textContent = "Coba Muat Data Banjir Lagi";
+      }
+    });
+
+    return container;
+  };
+
+  floodControl.addTo(weatherMap);
+}
 
 // ==========================================
 // INISIALISASI PETA LEAFLET
@@ -372,10 +404,8 @@ function initializeWeatherMap() {
     return;
   }
 
-  // Menampilkan loading screen seluruh website
   createMapLoadingScreen();
 
-  // Mengunci interaksi halaman peta
   weatherMap = L.map("weatherMap", {
     dragging: false,
     scrollWheelZoom: false,
@@ -383,22 +413,16 @@ function initializeWeatherMap() {
     touchZoom: false,
     boxZoom: false,
     keyboard: false,
-  }).setView(
-    [initialLatitude, initialLongitude],
-    8
-  );
+  }).setView([initialLatitude, initialLongitude], 8);
 
-  // ======================================
-  // MEMUAT OPENSTREETMAP
-  // ======================================
-
+  // OpenStreetMap
   const osmLayer = L.tileLayer(
     "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
     {
       attribution:
         '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       maxZoom: 19,
-    }
+    },
   );
 
   const osmReady = new Promise((resolve, reject) => {
@@ -410,7 +434,6 @@ function initializeWeatherMap() {
       clearTimeout(timeout);
 
       updateMapLoadingStatus("statusOSM", "loaded");
-
       resolve();
     });
 
@@ -418,52 +441,40 @@ function initializeWeatherMap() {
   });
 
   // Marker awal Bandung
-  weatherMarker = L.marker([
-    initialLatitude,
-    initialLongitude,
-  ])
+  weatherMarker = L.marker([initialLatitude, initialLongitude])
     .addTo(weatherMap)
     .bindPopup("Wilayah Bandung, Jawa Barat");
 
-  // ======================================
-  // MENUNGGU SELURUH KOMPONEN PETA
-  // ======================================
+  // Tombol untuk memuat data banjir secara manual
+  addFloodLoadControl();
 
-  const floodReady = loadFloodData();
-
+  // Batas kecamatan tetap dimuat pada tahap ini
   const boundaryReady = loadBatasKecamatan();
 
-  Promise.all([
-    osmReady,
-    floodReady,
-    boundaryReady,
-  ])
+  // Data banjir TIDAK dimuat otomatis lagi
+  Promise.all([osmReady, boundaryReady])
     .then(() => {
-      console.log("Seluruh komponen peta berhasil dimuat.");
+      console.log("Komponen utama peta berhasil dimuat.");
 
-      // Membuka kembali interaksi peta
       setFloodMapInteraction(true);
 
       weatherMap.invalidateSize();
 
-      // Menghilangkan loading screen
       finishMapLoading(true);
     })
     .catch((error) => {
       console.error("Proses pemuatan peta gagal:", error);
 
-      // Tetap kunci peta sampai pengguna memuat ulang
       setFloodMapInteraction(false);
 
       finishMapLoading(
         false,
-        "Sebagian data peta gagal dimuat. Periksa koneksi internet atau koneksi database, kemudian muat ulang halaman."
+        "Sebagian data peta gagal dimuat. Periksa koneksi internet atau database, kemudian muat ulang halaman.",
       );
     });
 
   console.log("Proses inisialisasi peta dimulai.");
 }
-
 
 // ==========================================
 // MEMUAT BATAS ADMINISTRASI KECAMATAN
@@ -471,73 +482,142 @@ function initializeWeatherMap() {
 
 let batasKecamatanLayer = null;
 
+let boundaryRequestTimeout = null;
+let boundaryRequestController = null;
+let boundaryCache = new Map();
+let boundaryMinZoom = 10;
+
+
+
 function loadBatasKecamatan() {
-  fetch("/api/batas-kecamatan")
-    .then((response) => {
-      if (!response.ok) {
-        throw new Error("Gagal mengambil data batas kecamatan");
+  if (!weatherMap) return;
+
+  // Membuat layer kosong untuk batas kecamatan
+  if (!batasKecamatanLayer) {
+    batasKecamatanLayer = L.geoJSON(null, {
+      style: {
+        color: "#0E7490",
+        weight: 1,
+        opacity: 0.8,
+        fillColor: "#67E8F9",
+        fillOpacity: 0.08,
+      },
+
+      onEachFeature: function (feature, layer) {
+        const wilayah = feature.properties;
+
+        layer.bindPopup(`
+          <strong>${wilayah.nama_kecamatan}</strong><br>
+          Kabupaten/Kota: ${wilayah.nama_kabupaten}<br>
+          Provinsi: ${wilayah.nama_provinsi}
+        `);
+      },
+    }).addTo(weatherMap);
+  }
+
+  async function updateBoundaryLayer() {
+    clearTimeout(boundaryRequestTimeout);
+
+    // Sembunyikan batas kecamatan jika zoom terlalu jauh
+    if (weatherMap.getZoom() < boundaryMinZoom) {
+      if (boundaryRequestController) {
+        boundaryRequestController.abort();
+        boundaryRequestController = null;
       }
 
-      return response.json();
-    })
-    .then((data) => {
-      batasKecamatanLayer = L.geoJSON(data, {
-        style: {
-          color: "#0E7490",
-          weight: 1,
-          opacity: 0.8,
-          fillColor: "#67E8F9",
-          fillOpacity: 0.08,
-        },
+      batasKecamatanLayer.clearLayers();
+      return;
+    }
 
-        onEachFeature: function (feature, layer) {
-          const wilayah = feature.properties;
+    boundaryRequestTimeout = setTimeout(async () => {
+      if (boundaryRequestController) {
+        boundaryRequestController.abort();
+      }
 
-          layer.bindPopup(`
-            <strong>${wilayah.nama_kecamatan}</strong><br>
-            Kabupaten/Kota: ${wilayah.nama_kabupaten}<br>
-            Provinsi: ${wilayah.nama_provinsi}
-          `);
-        },
-      }).addTo(weatherMap);
+      const controller = new AbortController();
+      boundaryRequestController = controller;
 
-      console.log("Batas kecamatan berhasil dimuat:", data.features.length);
-    })
-    .catch((error) => {
-      console.error("Gagal memuat batas kecamatan:", error);
-    });
-}
+      const bounds = weatherMap.getBounds();
 
-// ==========================================
-// MEMPERBARUI LOKASI PETA
-// ==========================================
+      const west = bounds.getWest();
+      const south = bounds.getSouth();
+      const east = bounds.getEast();
+      const north = bounds.getNorth();
 
+      const cacheKey = [
+        west.toFixed(3),
+        south.toFixed(3),
+        east.toFixed(3),
+        north.toFixed(3),
+      ].join(",");
 
-function updateWeatherMap(latitude, longitude, cityName) {
-  if (!weatherMap) {
-    initializeWeatherMap();
+      try {
+        let data = boundaryCache.get(cacheKey);
+
+        if (!data) {
+          const params = new URLSearchParams({
+            west,
+            south,
+            east,
+            north,
+          });
+
+          const response = await fetch(
+            `/api/batas-kecamatan-area?${params}`,
+            {
+              signal: controller.signal,
+            }
+          );
+
+          if (!response.ok) {
+            throw new Error("Gagal mengambil batas kecamatan.");
+          }
+
+          data = await response.json();
+
+          if (!data.features || !Array.isArray(data.features)) {
+            throw new Error("Format data batas kecamatan tidak valid.");
+          }
+
+          boundaryCache.set(cacheKey, data);
+
+          // Membatasi jumlah cache maksimal 8 area
+          if (boundaryCache.size > 8) {
+            const oldestKey = boundaryCache.keys().next().value;
+            boundaryCache.delete(oldestKey);
+          }
+        }
+
+        if (controller.signal.aborted) return;
+
+        batasKecamatanLayer.clearLayers();
+        batasKecamatanLayer.addData(data);
+
+        console.log(
+          "Batas kecamatan dimuat:",
+          data.features.length,
+          "wilayah"
+        );
+
+      } catch (error) {
+        if (error.name === "AbortError") return;
+
+        console.error("Gagal memuat batas kecamatan:", error);
+
+      } finally {
+        if (boundaryRequestController === controller) {
+          boundaryRequestController = null;
+        }
+      }
+    }, 350);
   }
 
-  if (!weatherMap || !weatherMarker) return;
+  // Memantau perubahan posisi dan zoom peta
+  weatherMap.on("moveend zoomend", updateBoundaryLayer);
 
-  weatherMap.setView([latitude, longitude], 12);
-
-  weatherMarker
-    .setLatLng([latitude, longitude])
-    .bindPopup(`Lokasi: ${cityName}`)
-    .openPopup();
-
-  const mapLocation = document.getElementById("mapLocation");
-
-  if (mapLocation) {
-    mapLocation.textContent = `Menampilkan lokasi ${cityName}`;
-  }
-
-  setTimeout(() => {
-    weatherMap.invalidateSize();
-  }, 300);
+  // Memeriksa kondisi peta pertama kali
+  updateBoundaryLayer();
 }
-
 
 // ==========================================
 // SECTION 2 - DESKRIPSI CUACA
@@ -604,7 +684,13 @@ function getRecommendation(rain, code) {
 // ==========================================
 
 // Mengambil hasil pencarian dari database
+
+let searchRequestId = 0;
+
+// Mengambil hasil pencarian dari database
 async function searchWilayah(keyword) {
+  const requestId = ++searchRequestId;
+
   if (!keyword || keyword.length < 2) {
     searchResults.hidden = true;
     searchResults.replaceChildren();
@@ -622,8 +708,14 @@ async function searchWilayah(keyword) {
 
     const data = await response.json();
 
+    // Mengabaikan respons pencarian yang sudah kedaluwarsa
+    if (requestId !== searchRequestId) return;
+
     displaySearchResults(data.results || []);
   } catch (error) {
+    // Abaikan error dari permintaan pencarian lama
+    if (requestId !== searchRequestId) return;
+
     console.error("Kesalahan pencarian wilayah:", error);
 
     searchResults.replaceChildren();

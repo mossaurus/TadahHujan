@@ -8,8 +8,8 @@
       rel="stylesheet"
       href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link
-  rel="stylesheet"
-  href="{{ url_for('static', filename='CSS/style.css') }}" />
+      rel="stylesheet"
+      href="{{ url_for('static', filename='CSS/style.css') }}" />
   </head>
   <body>
     <header class="navbar">
@@ -1005,8 +1005,104 @@
       </section>
     </main>
 
-    <footer>
-      <p>© 2026 SIAGA HUJAN · 💧Tadah Hujan</p>
+    <footer class="main-footer" id="about">
+      <div class="footer-container">
+        <!-- ABOUT US -->
+        <div class="footer-column footer-about">
+          <h3>Tentang Tadah Hujan</h3>
+          <p>
+            Tadah Hujan merupakan website edukasi dan informasi yang
+            dikembangkan sebagai bentuk penerapan ilmu pengetahuan dan teknologi
+            dalam pengelolaan air hujan serta mitigasi bencana banjir.
+          </p>
+          <p>
+            Website ini dikembangkan oleh mahasiswa
+            <strong
+              >Program Studi Pendidikan Fisika, Fakultas Pendidikan Matematika
+              dan Ilmu Pengetahuan Alam (FPMIPA), Universitas Pendidikan
+              Indonesia (UPI).</strong
+            >
+          </p>
+        </div>
+
+        <!-- DATA SOURCES -->
+        <div class="footer-column footer-sources">
+          <h3>Sumber Data</h3>
+          <ul>
+            <li>
+              <a
+                href="https://open-meteo.com/en/docs"
+                target="_blank"
+                rel="noopener noreferrer">
+                Open-Meteo – Data Cuaca
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://inarisk.bnpb.go.id/webgis/"
+                target="_blank"
+                rel="noopener noreferrer">
+                InaRISK BNPB – Peta Kerawanan Bencana
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://geoportal.big.go.id/"
+                target="_blank"
+                rel="noopener noreferrer">
+                BIG – Informasi Geospasial
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://www.bmkg.go.id/data"
+                target="_blank"
+                rel="noopener noreferrer">
+                BMKG – Informasi Meteorologi
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://www.openstreetmap.org/copyright"
+                target="_blank"
+                rel="noopener noreferrer">
+                OpenStreetMap – Peta Dasar
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- WEBSITE PURPOSE -->
+        <div class="footer-column footer-purpose">
+          <h3>Tujuan Website</h3>
+          <p>
+            Meningkatkan pemahaman masyarakat mengenai kondisi cuaca, potensi
+            kerawanan banjir, serta pentingnya pengelolaan air hujan secara
+            berkelanjutan.
+          </p>
+          <p>
+            Melalui informasi, pemetaan digital, dan edukasi, Tadah Hujan
+            diharapkan dapat mendukung kesadaran serta kesiapsiagaan masyarakat
+            terhadap risiko banjir.
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>
+          &copy; 2026 Tadah Hujan. Dikembangkan oleh Mahasiswa Pendidikan Fisika
+          FPMIPA UPI.
+        </p>
+        <p class="footer-map-credit">
+          Peta dasar ©
+          <a
+            href="https://www.openstreetmap.org/copyright"
+            target="_blank"
+            rel="noopener noreferrer">
+            OpenStreetMap contributors
+          </a>
+        </p>
+      </div>
     </footer>
 
     <!-- Library Leaflet -->

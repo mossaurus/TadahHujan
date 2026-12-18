@@ -41,3 +41,7 @@ data_wilayah/
 
 # Unused GeoJSON
 Static/Data/kerawanan_banjir.geojson
+
+# Supabase migration backups
+restore_supabase*.sql
+tadah_hujan_backup*.dump

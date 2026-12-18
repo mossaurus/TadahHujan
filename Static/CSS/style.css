@@ -2888,8 +2888,6 @@ footer {
   color: #ffffff !important;
 }
 
-
-
 /* ==========================================
    LOADING SCREEN SELURUH WEBSITE
 ========================================== */
@@ -3031,4 +3029,129 @@ footer {
 
 #retryMapLoading:hover {
   background: #155e75;
+}
+
+/* ==============================
+   FOOTER - TADAH HUJAN
+================================ */
+
+.main-footer {
+  background: #102d3a;
+  color: #e5f3f5;
+  padding: 55px 7% 20px;
+  margin-top: 60px;
+}
+
+.footer-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1.2fr;
+  gap: 45px;
+}
+
+.footer-column h3 {
+  color: #67d5cf;
+  font-size: 18px;
+  margin-bottom: 20px;
+  font-weight: 700;
+  position: relative;
+}
+
+.footer-column h3::after {
+  content: "";
+  display: block;
+  width: 38px;
+  height: 3px;
+  background: #67d5cf;
+  margin-top: 9px;
+  border-radius: 5px;
+}
+
+.footer-column p {
+  color: #c5d7dc;
+  font-size: 14px;
+  line-height: 1.8;
+  margin-bottom: 13px;
+  text-align: justify;
+}
+
+.footer-column strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.footer-sources ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.footer-sources li {
+  margin-bottom: 13px;
+}
+
+.footer-sources a {
+  color: #c5d7dc;
+  text-decoration: none;
+  font-size: 14px;
+  transition: 0.3s ease;
+}
+
+.footer-sources a::before {
+  content: "›";
+  color: #67d5cf;
+  margin-right: 9px;
+  font-size: 18px;
+}
+
+.footer-sources a:hover,
+.footer-bottom a:hover {
+  color: #67d5cf;
+  padding-left: 4px;
+}
+
+.footer-bottom {
+  max-width: 1200px;
+  margin: 40px auto 0;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.footer-bottom p {
+  color: #9fb6bd;
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.footer-bottom a {
+  color: #67d5cf;
+  text-decoration: none;
+  transition: 0.3s ease;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .main-footer {
+    padding: 40px 6% 20px;
+  }
+
+  .footer-container {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .footer-column h3 {
+    font-size: 17px;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    text-align: center;
+  }
 }

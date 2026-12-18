@@ -3,11 +3,7 @@ from Backend.database import get_db_connection
 from psycopg2.extras import RealDictCursor
 import requests
 
-app = Flask(
-    __name__,
-    static_folder="Static",
-    static_url_path="/static"
-)
+app = Flask(__name__, static_folder="Static", static_url_path="/static")
 
 
 @app.route("/")
@@ -40,7 +36,13 @@ def batas_kecamatan():
                     nama_kabupaten,
                     kode_provinsi,
                     nama_provinsi,
-                    ST_AsGeoJSON(geom)::json AS geometry
+                    ST_AsGeoJSON(
+                        ST_SimplifyPreserveTopology(
+                            ST_Force2D(geom),
+                            0.0001
+                        ),
+                        5
+                    )::json AS geometry
                 FROM batas_kecamatan;
             """)
 
@@ -65,11 +67,112 @@ def batas_kecamatan():
                 }
             )
 
-        return jsonify({"type": "FeatureCollection", "features": features})
+        response = jsonify({"type": "FeatureCollection", "features": features})
+
+        response.headers["Cache-Control"] = "public, max-age=3600"
+
+        return response
 
     except Exception as e:
         print(f"Error mengambil batas kecamatan: {e}")
         return jsonify({"error": "Gagal mengambil data batas kecamatan"}), 500
+
+    finally:
+        conn.close()
+
+
+@app.route("/api/batas-kecamatan-area")
+def batas_kecamatan_area():
+    # Mengambil batas area peta dari parameter URL
+    try:
+        west = float(request.args.get("west"))
+        south = float(request.args.get("south"))
+        east = float(request.args.get("east"))
+        north = float(request.args.get("north"))
+
+        if not (
+            -180 <= west <= 180
+            and -90 <= south <= 90
+            and -180 <= east <= 180
+            and -90 <= north <= 90
+            and west < east
+            and south < north
+        ):
+            raise ValueError("Batas koordinat tidak valid.")
+
+    except (TypeError, ValueError):
+        return jsonify({
+            "error": "Parameter koordinat tidak valid."
+        }), 400
+
+    conn = get_db_connection()
+
+    if conn is None:
+        return jsonify({
+            "error": "Koneksi database gagal"
+        }), 500
+
+    try:
+        with conn.cursor(cursor_factory=RealDictCursor) as cursor:
+            cursor.execute("""
+                SELECT
+                    wilayah_id,
+                    kode_kecamatan,
+                    nama_kecamatan,
+                    kode_kabupaten,
+                    nama_kabupaten,
+                    kode_provinsi,
+                    nama_provinsi,
+                    ST_AsGeoJSON(
+                        ST_SimplifyPreserveTopology(
+                            ST_Force2D(geom),
+                            0.0001
+                        ),
+                        5
+                    )::json AS geometry
+                FROM batas_kecamatan
+                WHERE ST_Intersects(
+                    geom,
+                    ST_MakeEnvelope(
+                        %s, %s, %s, %s, 4326
+                    )
+                );
+            """, (west, south, east, north))
+
+            rows = cursor.fetchall()
+
+        features = []
+
+        for row in rows:
+            features.append({
+                "type": "Feature",
+                "geometry": row["geometry"],
+                "properties": {
+                    "wilayah_id": row["wilayah_id"],
+                    "kode_kecamatan": row["kode_kecamatan"],
+                    "nama_kecamatan": row["nama_kecamatan"],
+                    "kode_kabupaten": row["kode_kabupaten"],
+                    "nama_kabupaten": row["nama_kabupaten"],
+                    "kode_provinsi": row["kode_provinsi"],
+                    "nama_provinsi": row["nama_provinsi"],
+                },
+            })
+
+        response = jsonify({
+            "type": "FeatureCollection",
+            "features": features
+        })
+
+        response.headers["Cache-Control"] = "public, max-age=600"
+
+        return response
+
+    except Exception as e:
+        print(f"Error mengambil batas kecamatan area: {e}")
+
+        return jsonify({
+            "error": "Gagal mengambil data batas kecamatan."
+        }), 500
 
     finally:
         conn.close()
