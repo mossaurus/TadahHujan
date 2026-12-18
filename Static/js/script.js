@@ -230,6 +230,35 @@ function setFloodMapInteraction(enabled) {
   mapContainer.style.pointerEvents = enabled ? "auto" : "none";
 }
 
+// Memperbarui posisi peta dan marker berdasarkan wilayah terpilih
+function updateWeatherMap(latitude, longitude, placeName) {
+  if (!weatherMap) {
+    console.error("Peta belum diinisialisasi.");
+    return;
+  }
+
+  // Memperbarui posisi tampilan peta
+  weatherMap.setView([latitude, longitude], 10, {
+    animate: true,
+  });
+
+  // Memperbarui marker lokasi
+  if (weatherMarker) {
+    weatherMarker.setLatLng([latitude, longitude]);
+    weatherMarker.setPopupContent(placeName);
+  } else {
+    weatherMarker = L.marker([latitude, longitude]).addTo(weatherMap);
+  }
+
+  // Membuka popup marker
+  weatherMarker.openPopup();
+
+  // Memastikan ukuran peta diperbarui
+  setTimeout(() => {
+    weatherMap.invalidateSize();
+  }, 300);
+}
+
 // ==========================================
 // MEMUAT DATA KERAWANAN BANJIR INARISK
 // ==========================================
@@ -407,6 +436,7 @@ function initializeWeatherMap() {
   createMapLoadingScreen();
 
   weatherMap = L.map("weatherMap", {
+    zoomControl: true,
     dragging: false,
     scrollWheelZoom: false,
     doubleClickZoom: false,
@@ -487,8 +517,6 @@ let boundaryRequestController = null;
 let boundaryCache = new Map();
 let boundaryMinZoom = 10;
 
-
-
 function loadBatasKecamatan() {
   if (!weatherMap) return;
 
@@ -562,12 +590,9 @@ function loadBatasKecamatan() {
             north,
           });
 
-          const response = await fetch(
-            `/api/batas-kecamatan-area?${params}`,
-            {
-              signal: controller.signal,
-            }
-          );
+          const response = await fetch(`/api/batas-kecamatan-area?${params}`, {
+            signal: controller.signal,
+          });
 
           if (!response.ok) {
             throw new Error("Gagal mengambil batas kecamatan.");
@@ -593,17 +618,11 @@ function loadBatasKecamatan() {
         batasKecamatanLayer.clearLayers();
         batasKecamatanLayer.addData(data);
 
-        console.log(
-          "Batas kecamatan dimuat:",
-          data.features.length,
-          "wilayah"
-        );
-
+        console.log("Batas kecamatan dimuat:", data.features.length, "wilayah");
       } catch (error) {
         if (error.name === "AbortError") return;
 
         console.error("Gagal memuat batas kecamatan:", error);
-
       } finally {
         if (boundaryRequestController === controller) {
           boundaryRequestController = null;
