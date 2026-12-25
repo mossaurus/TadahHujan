@@ -10,6 +10,20 @@ const searchResults = document.getElementById("searchResults");
 
 let forecastData = [];
 
+// Data untuk analisis dampak hujan
+let selectedWilayahData = null;
+let floodGeoJSONData = null;
+let floodSpatialIndex = null;
+let floodSpatialIndexSource = null;
+let rainImpactCache = {
+  wilayah: null,
+  data: null,
+  hasil: null,
+};
+
+// pengaman permintaan prakiraan
+let forecastRequestId = 0;
+
 // ==========================================
 // SECTION 2 - PETA LOKASI (LEAFLET)
 // ==========================================
@@ -291,6 +305,9 @@ function loadFloodData() {
         throw new Error("Format GeoJSON InaRISK tidak valid.");
       }
 
+      // simpan data analisis dampak hujan
+      floodGeoJSONData = data;
+
       const colors = {
         Rendah: "#2EAD72",
         Sedang: "#F2C94C",
@@ -355,6 +372,8 @@ function loadFloodData() {
       );
 
       updateMapLoadingStatus("statusFlood", "loaded");
+
+      renderRainImpactAnalysis();
     })
     .catch((error) => {
       updateMapLoadingStatus("statusFlood", "failed");
@@ -806,10 +825,37 @@ async function selectWilayah(wilayah) {
   const latitude = Number(wilayah.latitude);
   const longitude = Number(wilayah.longitude);
 
+  // Simpan wilayah dan koordinat yang sedang dipilih
+  selectedWilayahData = {
+    ...wilayah,
+    latitude,
+    longitude,
+  };
+
+  renderRainImpactAnalysis();
+
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
     message.textContent = "Koordinat wilayah tidak tersedia.";
     return;
   }
+
+  // Reset data prakiraan dari wilayah sebelumnya
+  forecastData = [];
+
+  const forecastChart = document.getElementById("forecastChart");
+
+  if (forecastChart) {
+    forecastChart.innerHTML = "<p>Sedang memuat prakiraan hujan...</p>";
+  }
+
+  // Simpan wilayah yang sedang dipilih
+  selectedWilayahData = {
+    ...wilayah,
+    latitude,
+    longitude,
+  };
+
+  renderRainImpactAnalysis();
 
   // Memperbarui tampilan peta
   updateWeatherMap(latitude, longitude, cityInput.value);
@@ -934,6 +980,7 @@ async function getWeatherByCoordinates(latitude, longitude, placeName) {
 // ==========================================
 
 async function getRainForecast(latitude, longitude) {
+  const requestId = ++forecastRequestId;
   const url =
     "https://api.open-meteo.com/v1/forecast?" +
     new URLSearchParams({
@@ -965,6 +1012,7 @@ async function getRainForecast(latitude, longitude) {
     }));
 
     displayRainForecast();
+    renderRainImpactAnalysis();
   } catch (error) {
     console.error("Kesalahan prakiraan hujan:", error);
 
@@ -972,6 +1020,257 @@ async function getRainForecast(latitude, longitude) {
       chart.textContent = "Data prakiraan hujan belum dapat dimuat.";
     }
   }
+}
+
+// ==========================================
+// ANALISIS DAMPAK HUJAN
+// ==========================================
+
+// Memeriksa apakah titik berada di dalam satu ring poligon
+function isPointInRing(point, ring) {
+  const [longitude, latitude] = point;
+  let inside = false;
+
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i];
+    const [xj, yj] = ring[j];
+
+    const intersects =
+      yi > latitude !== yj > latitude &&
+      longitude < ((xj - xi) * (latitude - yi)) / (yj - yi) + xi;
+
+    if (intersects) {
+      inside = !inside;
+    }
+  }
+
+  return inside;
+}
+
+// Memeriksa titik di dalam Polygon, termasuk lubang poligon
+function isPointInPolygon(point, polygon) {
+  if (!polygon || polygon.length === 0) return false;
+
+  const outerRing = polygon[0];
+
+  if (!isPointInRing(point, outerRing)) {
+    return false;
+  }
+
+  // Titik di dalam lubang poligon dianggap berada di luar
+  for (let i = 1; i < polygon.length; i++) {
+    if (isPointInRing(point, polygon[i])) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+// Memeriksa Polygon maupun MultiPolygon
+function isPointInGeometry(point, geometry) {
+  if (!geometry) return false;
+
+  if (geometry.type === "Polygon") {
+    return isPointInPolygon(point, geometry.coordinates);
+  }
+
+  if (geometry.type === "MultiPolygon") {
+    return geometry.coordinates.some((polygon) =>
+      isPointInPolygon(point, polygon),
+    );
+  }
+
+  return false;
+}
+
+// Membuat bounding box dari koordinat GeoJSON
+function getGeometryBounds(geometry) {
+  const bounds = {
+    minLng: Infinity,
+    minLat: Infinity,
+    maxLng: -Infinity,
+    maxLat: -Infinity,
+  };
+
+  function scanCoordinates(coordinates) {
+    if (!Array.isArray(coordinates)) return;
+
+    if (
+      coordinates.length >= 2 &&
+      typeof coordinates[0] === "number" &&
+      typeof coordinates[1] === "number"
+    ) {
+      const [lng, lat] = coordinates;
+
+      bounds.minLng = Math.min(bounds.minLng, lng);
+      bounds.maxLng = Math.max(bounds.maxLng, lng);
+      bounds.minLat = Math.min(bounds.minLat, lat);
+      bounds.maxLat = Math.max(bounds.maxLat, lat);
+
+      return;
+    }
+
+    coordinates.forEach(scanCoordinates);
+  }
+
+  scanCoordinates(geometry.coordinates);
+
+  return bounds;
+}
+
+// Memeriksa apakah titik berada dalam bounding box
+function isPointInBounds(point, bounds) {
+  const [lng, lat] = point;
+
+  return (
+    lng >= bounds.minLng &&
+    lng <= bounds.maxLng &&
+    lat >= bounds.minLat &&
+    lat <= bounds.maxLat
+  );
+}
+
+// Menghitung distribusi kelas kerawanan berdasarkan luas irisan
+
+function findFloodClass() {
+  if (
+    typeof turf === "undefined" ||
+    typeof RBush === "undefined" ||
+    !floodGeoJSONData?.features ||
+    !selectedWilayahData?.geometry
+  ) {
+    return null;
+  }
+
+  // 1. Membuat spatial index hanya ketika sumber data berubah
+  if (floodSpatialIndexSource !== floodGeoJSONData) {
+    const tree = new RBush();
+
+    const items = [];
+
+    floodGeoJSONData.features.forEach((feature) => {
+      if (
+        !feature.geometry ||
+        !["Rendah", "Sedang", "Tinggi"].includes(feature.properties?.kelas)
+      ) {
+        return;
+      }
+
+      try {
+        const bounds = turf.bbox(feature);
+
+        items.push({
+          minX: bounds[0],
+          minY: bounds[1],
+          maxX: bounds[2],
+          maxY: bounds[3],
+          feature,
+        });
+      } catch (error) {
+        console.warn("Gagal membuat indeks poligon:", error);
+      }
+    });
+
+    tree.load(items);
+
+    floodSpatialIndex = tree;
+    floodSpatialIndexSource = floodGeoJSONData;
+  }
+
+  // 2. Menghitung luas kecamatan
+  const wilayah = turf.feature(selectedWilayahData.geometry);
+  const wilayahBounds = turf.bbox(wilayah);
+  const totalLuas = turf.area(wilayah);
+
+  if (!Number.isFinite(totalLuas) || totalLuas <= 0) {
+    return null;
+  }
+
+  const kelasArea = {
+    Rendah: 0,
+    Sedang: 0,
+    Tinggi: 0,
+  };
+
+  let jumlahIrisan = 0;
+
+  // 3. Mengambil kandidat melalui spatial index
+  const kandidat = floodSpatialIndex.search({
+    minX: wilayahBounds[0],
+    minY: wilayahBounds[1],
+    maxX: wilayahBounds[2],
+    maxY: wilayahBounds[3],
+  });
+
+  // 4. Menghitung irisan poligon
+  kandidat.forEach((item) => {
+    const kelas = item.feature.properties.kelas;
+
+    try {
+      const intersection = turf.intersect(
+        turf.featureCollection([wilayah, item.feature]),
+      );
+
+      if (!intersection) return;
+
+      const luasIrisan = turf.area(intersection);
+
+      if (Number.isFinite(luasIrisan) && luasIrisan > 0) {
+        kelasArea[kelas] += luasIrisan;
+        jumlahIrisan++;
+      }
+    } catch (error) {
+      console.warn("Gagal menghitung irisan poligon:", error);
+    }
+  });
+
+  // 5. Menghitung luas total terpetakan
+  const luasTerpetakan = Object.values(kelasArea).reduce(
+    (total, luas) => total + luas,
+    0,
+  );
+
+  const persentase = {
+    Rendah: 0,
+    Sedang: 0,
+    Tinggi: 0,
+  };
+
+  if (luasTerpetakan <= 0) {
+    return {
+      tersedia: false,
+      totalLuas,
+      luasTerpetakan: 0,
+      cakupan: 0,
+      jumlahIrisan: 0,
+      luasKelas: kelasArea,
+      persentase,
+      kelasDominan: null,
+    };
+  }
+
+  Object.entries(kelasArea).forEach(([kelas, luas]) => {
+    persentase[kelas] = (luas / luasTerpetakan) * 100;
+  });
+
+  const kelasDominan = Object.entries(kelasArea).sort(
+    (a, b) => b[1] - a[1],
+  )[0][0];
+
+  return {
+    tersedia: true,
+    totalLuas,
+    luasTerpetakan,
+
+    // Membatasi nilai tampilan agar tidak melebihi 100%
+    cakupan: Math.min(100, (luasTerpetakan / totalLuas) * 100),
+
+    jumlahIrisan,
+    luasKelas: kelasArea,
+    persentase,
+    kelasDominan,
+  };
 }
 
 // ==========================================
@@ -1018,6 +1317,210 @@ function displayRainForecast() {
     .join("");
 
   selectForecast(0);
+}
+
+// ==========================================
+// MEMPERBARUI ANALISIS DAMPAK HUJAN
+// ==========================================
+
+function renderRainImpactAnalysis() {
+  const floodClassElement = document.getElementById("impactFloodClass");
+  const floodDescriptionElement = document.getElementById(
+    "impactFloodDescription",
+  );
+  const maxRainElement = document.getElementById("impactMaxRain");
+  const maxRainDateElement = document.getElementById("impactMaxRainDate");
+  const interpretationElement = document.getElementById("impactInterpretation");
+
+  // Pastikan seluruh elemen HTML tersedia
+  if (
+    !floodClassElement ||
+    !floodDescriptionElement ||
+    !maxRainElement ||
+    !maxRainDateElement ||
+    !interpretationElement
+  ) {
+    console.warn("Elemen analisis dampak hujan tidak ditemukan.");
+    return;
+  }
+
+  // ======================================
+  // A. ANALISIS PRAKIRAAN HUJAN
+  // ======================================
+
+  const validForecast = Array.isArray(forecastData)
+    ? forecastData.filter(
+        (item) =>
+          item.rainfall !== null && Number.isFinite(Number(item.rainfall)),
+      )
+    : [];
+
+  if (validForecast.length > 0) {
+    const highestForecast = validForecast.reduce((highest, item) =>
+      Number(item.rainfall) > Number(highest.rainfall) ? item : highest,
+    );
+
+    const maxRain = Number(highestForecast.rainfall);
+
+    maxRainElement.textContent = `${maxRain.toFixed(1)} mm`;
+
+    maxRainDateElement.textContent = `Diperkirakan pada ${new Date(
+      highestForecast.date + "T00:00:00",
+    ).toLocaleDateString("id-ID", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    })}`;
+  } else {
+    maxRainElement.textContent = "-";
+    maxRainDateElement.textContent = "Data prakiraan hujan belum tersedia.";
+  }
+
+  // ======================================
+  // B. MEMERIKSA WILAYAH TERPILIH
+  // ======================================
+
+  if (!selectedWilayahData?.geometry) {
+    floodClassElement.textContent = "Belum tersedia";
+
+    floodDescriptionElement.textContent =
+      "Pilih wilayah terlebih dahulu untuk melihat kerawanan banjir.";
+
+    interpretationElement.textContent =
+      "Pilih wilayah untuk menampilkan analisis dampak hujan.";
+
+    return;
+  }
+
+  // ======================================
+  // C. MEMERIKSA DATA INARISK
+  // ======================================
+
+  if (!floodGeoJSONData?.features) {
+    floodClassElement.textContent = "Belum dimuat";
+
+    floodDescriptionElement.textContent =
+      "Data kerawanan banjir InaRISK belum dimuat.";
+
+    interpretationElement.textContent =
+      "Prakiraan hujan tersedia, tetapi analisis kerawanan banjir belum dapat dilakukan.";
+
+    return;
+  }
+
+  // ======================================
+  // D. MENGAMBIL HASIL ANALISIS
+  // ======================================
+
+  let hasilAnalisis;
+
+  const cacheValid =
+    rainImpactCache.wilayah === selectedWilayahData &&
+    rainImpactCache.data === floodGeoJSONData;
+
+  if (cacheValid) {
+    hasilAnalisis = rainImpactCache.hasil;
+  } else {
+    hasilAnalisis = findFloodClass();
+
+    rainImpactCache = {
+      wilayah: selectedWilayahData,
+      data: floodGeoJSONData,
+      hasil: hasilAnalisis,
+    };
+  }
+
+  // ======================================
+  // E. MEMERIKSA HASIL ANALISIS
+  // ======================================
+
+  if (!hasilAnalisis || !hasilAnalisis.tersedia) {
+    floodClassElement.textContent = "Tidak tersedia";
+
+    floodDescriptionElement.textContent =
+      "Tidak ditemukan area InaRISK yang beririsan dengan wilayah terpilih.";
+
+    interpretationElement.textContent =
+      "Data kerawanan banjir belum tersedia untuk wilayah ini. Kondisi tersebut tidak berarti wilayah bebas dari risiko banjir.";
+
+    return;
+  }
+
+  const { kelasDominan, cakupan, persentase } = hasilAnalisis;
+
+  const cakupanAman = Math.max(0, Math.min(100, cakupan));
+
+  // ======================================
+  // F. MENAMPILKAN KELAS KERAWANAN
+  // ======================================
+
+  if (cakupanAman < 10) {
+    floodClassElement.textContent = "Data terbatas";
+
+    floodDescriptionElement.textContent =
+      `Cakupan data InaRISK hanya ${cakupanAman.toFixed(2)}%. ` +
+      `Kelas dominan pada area yang terpetakan adalah ${kelasDominan}. ` +
+      "Hasil ini belum mewakili keseluruhan wilayah.";
+  } else {
+    floodClassElement.textContent = kelasDominan;
+
+    floodDescriptionElement.textContent =
+      `Distribusi pada area terpetakan: ` +
+      `Rendah ${persentase.Rendah.toFixed(2)}%, ` +
+      `Sedang ${persentase.Sedang.toFixed(2)}%, ` +
+      `Tinggi ${persentase.Tinggi.toFixed(2)}%.`;
+  }
+
+  // ======================================
+  // G. INFORMASI CAKUPAN DATA
+  // ======================================
+
+  if (cakupanAman < 90) {
+    floodDescriptionElement.textContent +=
+      ` Cakupan pemetaan ${cakupanAman.toFixed(2)}%; ` +
+      "sebagian wilayah belum terpetakan.";
+  } else {
+    floodDescriptionElement.textContent += ` Cakupan pemetaan ${cakupanAman.toFixed(2)}%.`;
+  }
+
+  // ======================================
+  // H. INTERPRETASI DAMPAK HUJAN
+  // ======================================
+
+  const namaWilayah =
+    selectedWilayahData.nama ||
+    selectedWilayahData.nama_kecamatan ||
+    "wilayah terpilih";
+
+  let interpretasi =
+    `Analisis untuk ${namaWilayah} menunjukkan kelas dominan ` +
+    `${kelasDominan} pada area yang berhasil dipetakan. `;
+
+  if (cakupanAman < 10) {
+    interpretasi +=
+      "Namun, cakupan data terlalu rendah untuk mewakili kondisi seluruh wilayah. ";
+  } else if (cakupanAman < 90) {
+    interpretasi +=
+      "Hasil perlu ditafsirkan dengan memperhatikan area yang belum terpetakan. ";
+  } else {
+    interpretasi +=
+      "Cakupan data tergolong tinggi, tetapi belum sepenuhnya mencakup wilayah. ";
+  }
+
+  if (validForecast.length > 0) {
+    interpretasi +=
+      `Prakiraan curah hujan harian tertinggi dalam tujuh hari ke depan ` +
+      `adalah ${Number(
+        validForecast.reduce((highest, item) =>
+          Number(item.rainfall) > Number(highest.rainfall) ? item : highest,
+        ).rainfall,
+      ).toFixed(1)} mm.`;
+  } else {
+    interpretasi +=
+      "Data prakiraan hujan belum tersedia untuk mendukung analisis.";
+  }
+
+  interpretationElement.textContent = interpretasi;
 }
 
 // ==========================================

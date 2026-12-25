@@ -3155,3 +3155,181 @@ footer {
     text-align: center;
   }
 }
+
+/* ========================================
+   TADAH HUJAN - VISUAL REFINEMENT
+   Penyempurnaan tanpa mengganti desain utama
+======================================== */
+
+/* Navigasi */
+.navbar {
+  transition: box-shadow 0.25s ease;
+}
+
+.navbar nav a {
+  position: relative;
+  transition: color 0.25s ease;
+}
+
+.navbar nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  width: 0;
+  height: 2px;
+  background: #7dd3df;
+  transition: width 0.25s ease;
+}
+
+.navbar nav a:hover::after {
+  width: 100%;
+}
+
+/* Hero */
+.hero-content h1 {
+  letter-spacing: -1.2px;
+}
+
+.hero-content p {
+  max-width: 560px;
+  line-height: 1.8;
+}
+
+/* Kartu estimasi */
+.hero-card {
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.hero-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 45px #0f172a2b;
+}
+
+/* Tombol */
+.button,
+.card-button {
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.button:hover,
+.card-button:hover {
+  transform: translateY(-2px);
+}
+
+/* Fokus keyboard */
+.navbar a:focus-visible,
+.button:focus-visible,
+.card-button:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 4px;
+}
+
+/* Menghormati pengaturan pengurangan animasi */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================
+   ANALISIS DAMPAK HUJAN
+========================================== */
+
+.rain-impact-container {
+  margin-top: 22px;
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+}
+
+.rain-impact-heading {
+  margin-bottom: 20px;
+}
+
+.rain-impact-heading h3 {
+  color: var(--navy);
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+
+.rain-impact-heading p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.rain-impact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.rain-impact-card {
+  padding: 18px;
+  background: var(--background);
+  border-radius: 12px;
+}
+
+.rain-impact-card span {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.rain-impact-card strong {
+  display: block;
+  color: var(--primary);
+  font-size: 23px;
+  margin-bottom: 7px;
+}
+
+.rain-impact-card p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.rain-impact-result {
+  margin-top: 16px;
+  padding: 18px;
+  background: #eff6ff;
+  border-left: 4px solid var(--primary);
+  border-radius: 10px;
+}
+
+.rain-impact-result h4 {
+  color: var(--navy);
+  margin-bottom: 8px;
+}
+
+.rain-impact-result p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.rain-impact-note {
+  display: block;
+  margin-top: 15px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .rain-impact-grid {
+    grid-template-columns: 1fr;
+  }
+}

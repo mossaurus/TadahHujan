@@ -209,6 +209,46 @@
               Pilih tanggal untuk melihat rekomendasi.
             </p>
           </div>
+
+          <!-- ANALISIS DAMPAK HUJAN -->
+          <div class="rain-impact-container" id="rainImpactContainer">
+            <div class="rain-impact-heading">
+              <h3>Analisis Dampak Hujan</h3>
+              <p>
+                Analisis kontekstual berdasarkan prakiraan curah hujan dan
+                informasi kerawanan banjir wilayah.
+              </p>
+            </div>
+
+            <div class="rain-impact-grid">
+              <div class="rain-impact-card">
+                <span>Kerawanan Banjir</span>
+                <strong id="impactFloodClass">Belum tersedia</strong>
+                <p id="impactFloodDescription">
+                  Pilih wilayah dan muat data InaRISK.
+                </p>
+              </div>
+
+              <div class="rain-impact-card">
+                <span>Curah Hujan Tertinggi</span>
+                <strong id="impactMaxRain">-</strong>
+                <p id="impactMaxRainDate">Menunggu data prakiraan.</p>
+              </div>
+            </div>
+
+            <div class="rain-impact-result">
+              <h4>Interpretasi Wilayah</h4>
+              <p id="impactInterpretation">
+                Pilih wilayah untuk melihat hasil analisis.
+              </p>
+            </div>
+
+            <small class="rain-impact-note">
+              Informasi ini merupakan analisis kontekstual, bukan prediksi
+              kejadian banjir. Kelas kerawanan mengacu pada data InaRISK,
+              sedangkan curah hujan berasal dari prakiraan Open-Meteo.
+            </small>
+          </div>
         </div>
       </section>
 
@@ -1109,6 +1149,8 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
     <!-- JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/rbush@4.0.1/rbush.min.js"></script>
   </body>
 </html>
