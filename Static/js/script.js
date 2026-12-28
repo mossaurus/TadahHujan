@@ -2258,3 +2258,202 @@ if (resapanLuas && resapanTanah && resapanSubmit) {
   // Menampilkan rekomendasi awal
   tampilkanResapan();
 }
+
+/* ==========================================
+   NAVBAR ACTIVE SECTION & URL HASH
+========================================== */
+
+document.addEventListener("DOMContentLoaded", () => {
+  const navbar = document.querySelector(".navbar");
+  const navLinks = document.querySelectorAll('.navbar nav a[href^="#"]');
+
+  if (!navbar || navLinks.length === 0) return;
+
+  // Mengambil section berdasarkan href navbar
+  const sections = Array.from(navLinks)
+    .map((link) => {
+      const id = link.getAttribute("href").slice(1);
+      const section = document.getElementById(id);
+
+      return section ? { id, section, link } : null;
+    })
+    .filter(Boolean);
+
+  if (sections.length === 0) return;
+
+  // Perpindahan section dengan durasi terkontrol
+  navLinks.forEach((link) => {
+    link.addEventListener("click", (event) => {
+      const targetId = link.getAttribute("href");
+      const target = document.querySelector(targetId);
+
+      if (!target) return;
+
+      event.preventDefault();
+
+      const navbarHeight = navbar.offsetHeight;
+
+      const targetPosition =
+        target.getBoundingClientRect().top + window.scrollY - navbarHeight;
+
+      const startPosition = window.scrollY;
+      const distance = targetPosition - startPosition;
+
+      const duration = Math.min(1000, Math.max(450, Math.abs(distance) * 0.45));
+
+      let startTime = null;
+
+      function animateScroll(currentTime) {
+        if (startTime === null) startTime = currentTime;
+
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+
+        // Ease-in-out cubic
+        const easing =
+          progress < 0.5
+            ? 4 * progress * progress * progress
+            : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+
+        window.scrollTo(0, startPosition + distance * easing);
+
+        if (progress < 1) {
+          requestAnimationFrame(animateScroll);
+        } else {
+          history.replaceState(
+            history.state,
+            "",
+            window.location.pathname + window.location.search + targetId,
+          );
+        }
+      }
+
+      requestAnimationFrame(animateScroll);
+    });
+  });
+
+  // Setiap halaman dimuat ulang, kembali ke Beranda
+  if ("scrollRestoration" in history) {
+    history.scrollRestoration = "manual";
+  }
+
+  history.replaceState(
+    history.state,
+    "",
+    window.location.pathname + window.location.search + "#beranda",
+  );
+
+  window.scrollTo(0, 0);
+
+  // Memperbarui navbar dan URL berdasarkan section aktif
+  function updateActiveSection() {
+    const navbarHeight = navbar.offsetHeight;
+    const currentPosition = window.scrollY + navbarHeight + 100;
+
+    let activeSection = sections[0];
+
+    sections.forEach((item) => {
+      if (item.section.offsetTop <= currentPosition) {
+        activeSection = item;
+      }
+    });
+
+    let scrollAnimationId = null;
+
+    navLinks.forEach((link) => {
+      link.addEventListener("click", (event) => {
+        const targetId = link.getAttribute("href");
+        const target = document.querySelector(targetId);
+
+        if (!target) return;
+
+        event.preventDefault();
+
+        // Hentikan animasi sebelumnya jika masih berjalan
+        if (scrollAnimationId !== null) {
+          cancelAnimationFrame(scrollAnimationId);
+          scrollAnimationId = null;
+        }
+
+        const navbarHeight = navbar.offsetHeight;
+        const targetPosition =
+          target.getBoundingClientRect().top + window.scrollY - navbarHeight;
+
+        const startPosition = window.scrollY;
+        const distance = targetPosition - startPosition;
+
+        const duration = Math.min(
+          1000,
+          Math.max(450, Math.abs(distance) * 0.45),
+        );
+
+        let startTime = null;
+
+        function animateScroll(currentTime) {
+          if (startTime === null) startTime = currentTime;
+
+          const elapsed = currentTime - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+
+          const easing =
+            progress < 0.5
+              ? 4 * progress * progress * progress
+              : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+
+          window.scrollTo(0, startPosition + distance * easing);
+
+          if (progress < 1) {
+            scrollAnimationId = requestAnimationFrame(animateScroll);
+          } else {
+            scrollAnimationId = null;
+
+            history.replaceState(
+              history.state,
+              "",
+              window.location.pathname + window.location.search + targetId,
+            );
+
+            updateActiveSection();
+          }
+        }
+
+        scrollAnimationId = requestAnimationFrame(animateScroll);
+      });
+    });
+
+    // Mengubah hash tanpa menambah riwayat browser
+    const newHash = "#" + activeSection.id;
+
+    if (window.location.hash !== newHash) {
+      history.replaceState(
+        history.state,
+        "",
+        window.location.pathname + window.location.search + newHash,
+      );
+    }
+  }
+
+  // Memperbarui ketika halaman digulir
+  let scrollScheduled = false;
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (scrollScheduled) return;
+
+      scrollScheduled = true;
+
+      requestAnimationFrame(() => {
+        updateActiveSection();
+        scrollScheduled = false;
+      });
+    },
+    { passive: true },
+  );
+
+  // Memperbarui saat ukuran layar berubah
+  window.addEventListener("resize", updateActiveSection);
+
+  // Status awal
+  updateActiveSection();
+});

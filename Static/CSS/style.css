@@ -41,7 +41,12 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
+  scroll-padding-top: 90px;
+}
+
+section[id] {
+  scroll-margin-top: 90px;
 }
 
 body {
@@ -3332,4 +3337,39 @@ footer {
   .rain-impact-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* =================================
+   NAVBAR ACTIVE SECTION
+================================= */
+
+.navbar nav a {
+  position: relative;
+  transition: color 0.2s ease;
+}
+
+.navbar nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -7px;
+  width: 0;
+  height: 2px;
+  background-color: #7dd3df;
+  transition: width 0.2s ease;
+}
+
+/* Garis bawah saat hover */
+.navbar nav a:hover::after {
+  width: 100%;
+}
+
+/* Garis bawah section yang sedang aktif */
+.navbar nav a.active::after {
+  width: 100%;
+}
+
+.navbar nav a.active {
+  color: #ffffff;
+  font-weight: 700;
 }
